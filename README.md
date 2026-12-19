@@ -385,7 +385,7 @@ Plain scripts — not AI — that fire on events:
   stack's gates; non-zero exit blocks) — never edit `done-gate.sh` itself.
   The NOT RUN notice is shown to you, not to the AI — read it.
 - **session-guard.sh** runs on every prompt: when the branch changed, the
-  context passed ~150k tokens (`CONTEXT_WARN_TOKENS`, then every
+  context passed ~200k tokens (`CONTEXT_WARN_TOKENS`, then every
   `CONTEXT_WARN_STEP`), or `task_plan.md` grew past 300 lines, the AI tells you
   in one line to start a fresh session or archive the plan. On the context
   warning it also writes a ready-to-paste handoff prompt to `docs/handoff.md`

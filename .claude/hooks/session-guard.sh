@@ -6,7 +6,7 @@
 # On each prompt it checks, and tells Claude (plain stdout = added context) to
 # relay a ONE-LINE suggestion to the user when:
 #   - the git branch changed since this session started (new task)
-#   - the last context size passed CONTEXT_WARN_TOKENS (default 150000),
+#   - the last context size passed CONTEXT_WARN_TOKENS (default 200000),
 #     then again every CONTEXT_WARN_STEP tokens (default 150000); Claude must
 #     also write a ready-to-paste handoff prompt to docs/handoff.md
 #   - task_plan.md grew past 300 lines / 40 KB (archive finished tasks)
@@ -55,7 +55,7 @@ if [ -n "$BRANCH" ]; then
 fi
 
 # --- 2. Context size --------------------------------------------------------
-WARN_AT=${CONTEXT_WARN_TOKENS:-150000}
+WARN_AT=${CONTEXT_WARN_TOKENS:-200000}
 STEP=${CONTEXT_WARN_STEP:-150000}
 if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ]; then
   USAGE=$(tail -c 3000000 "$TRANSCRIPT" 2>/dev/null | grep -o '"usage"[[:space:]]*:[[:space:]]*{[^}]*}' | tail -1)
