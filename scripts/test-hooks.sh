@@ -35,6 +35,8 @@ done
 echo "== T1 wired commands run from a subdirectory"
 R=$(new_repo)
 mkdir -p "$R/.claude" "$R/scripts"; cp -r "$HOOKS" "$R/.claude/hooks"
+# A project's own local gates need its own scripts; T1 covers the wired hooks only.
+rm -rf "$R/.claude/hooks/local"
 printf '#!/usr/bin/env bash\ntouch .synced\n' >"$R/scripts/sync-codex.sh"
 for h in validate-code sync-codex-on-edit done-gate session-guard repo-guard skill-nudge delegate-guard; do
   C=$(wired_cmd "$h.sh")
@@ -239,7 +241,9 @@ ownership_audit() { # $1 = repo root; prints "skip", "" (all owned) or the unlis
 }
 TF="$TEMPLATE/docs/template-files.md"
 U=$(ownership_audit "$TEMPLATE")
-[ -z "$U" ] && ok "every tracked file has an owner in docs/template-files.md" || bad "unlisted paths" "$U"
+if [ "$U" = skip ]; then ok "ownership audit skipped (synced project)"
+elif [ -z "$U" ]; then ok "every tracked file has an owner in docs/template-files.md"
+else bad "unlisted paths" "$U"; fi
 R=$(new_repo); mkdir -p "$R/docs" "$R/.claude"; cp "$TEMPLATE/docs/template-files.md" "$R/docs/"
 echo "commit x" >"$R/.claude/template-version"; touch "$R/app.unlisted"; git -C "$R" add -A; git -C "$R" commit -qm p
 U=$(ownership_audit "$R"); [ "$U" = skip ] && ok "ownership audit skipped in a synced project" || bad "audit in project" "$U"
@@ -398,7 +402,9 @@ if [ -f "$NX" ]; then
   done
   [ -z "$miss" ] && ok "next.md has every step" || bad "next.md missing:$miss"
 else bad "next.md exists"; fi
-grep -q '`/next`' "$TEMPLATE/README.md" && ok "README lists /next" || bad "README lists /next"
+# A synced project's README is its own (docs/template-files.md): only the template's must list /next.
+if [ -f "$TEMPLATE/.claude/template-version" ]; then ok "README check skipped (synced project)"
+else grep -q '`/next`' "$TEMPLATE/README.md" && ok "README lists /next" || bad "README lists /next"; fi
 grep -q '/next' "$TEMPLATE/.claude/rules/delivery.md" && ok "delivery.md points to /next" || bad "delivery.md points to /next"
 [ -f "$TEMPLATE/.agents/skills/next/SKILL.md" ] && ok ".agents/skills/next mirrored" || bad ".agents/skills/next mirrored"
 
