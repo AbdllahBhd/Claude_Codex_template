@@ -97,3 +97,5 @@ act on, and show it in a code block. Concrete names only — no "as discussed":
 - **Test/verify commands** — exact commands and their last known result.
 - **Constraints & rules to keep** — user decisions, hard rules (no push, etc.).
 - **Do NOT redo** — work, investigations and rejected approaches already settled.
+- **Lessons** — at most 3, or "none"; one line each with its target file. Save
+  only those the user approves, never save automatically (`/retro`, Lessons at handoff).

@@ -60,7 +60,7 @@ With this template in your project:
   a script runs your linter and tests. Red tests = the AI is sent back to fix
   them. It literally cannot stop until things pass.
 - **Corrections become permanent.** Type `/retro` at the end of a session, and
-  every correction you made gets written into the rule files. That mistake never
+  every correction you made gets written into your project's rule files. That mistake never
   happens again — in any future session, on any machine.
 - **Hard safety limits.** The AI cannot read your `.env` secrets, force-push,
   or run `rm -rf` — even if a malicious web page tells it to.
@@ -102,8 +102,10 @@ instead of the quick start.
    hand as the project takes shape.
 3. **Fill in `CLAUDE.local.md`** with things specific to YOUR machine: local
    ports, database URL, personal preferences. This file never goes into git.
-4. **Trim what doesn't fit this project.** Rewrite or delete rule files that
-   don't match your stack, remove unused servers from `.mcp.json`, and put your
+4. **Trim what doesn't fit this project.** Put your own conventions in
+   `.claude/rules/local-<topic>.md`; editing a template rule file stops its
+   updates (if you must adapt or drop one, list it in `.claude/template-keep` or
+   `.claude/template-exclude`). Remove unused servers from `.mcp.json`, and put your
    real deploy commands into `.claude/commands/deploy.md`. Leave skills and
    agents you don't need — they cost almost nothing while unused (explained in
    section 8).
@@ -250,7 +252,7 @@ where it goes:
 | I want the AI to... | Put it in |
 |---|---|
 | Always know a fact about the project | `CLAUDE.md` |
-| Always follow a convention | `.claude/rules/` |
+| Always follow a convention | `.claude/rules/local-<topic>.md` |
 | Know something only on MY machine | `CLAUDE.local.md` |
 | Run a repeatable workflow when I trigger it | `.claude/commands/` |
 | Apply deep knowledge only when the task needs it | `.claude/skills/` |
@@ -280,8 +282,8 @@ preferences. Teammates each have their own version, so they never conflict.
 Those tools don't read CLAUDE.md by name — they read AGENTS.md (an open
 standard). Ours is a **pointer**: "read CLAUDE.md and the rules." One source of
 truth, every tool in sync. Never write content into the pointer itself — edit
-CLAUDE.md and the rules. It also tells Codex where to SAVE new rules, so
-lessons learned in Codex land in the shared files too.
+CLAUDE.md and `.claude/rules/local-*.md`. It also tells Codex where to SAVE new
+rules, so lessons learned in Codex reach every tool too.
 
 ### `.mcp.json` — external tools *(loaded at startup, after a one-time approval)*
 MCP is the standard way to give the AI extra tools: GitHub, databases, browsers,
@@ -412,7 +414,9 @@ The template works on day one, but these habits are where the value grows:
 
 1. **`/retro` before you close a work session.** It re-reads the conversation,
    finds every correction and lesson, checks they're not already covered, and
-   writes them into the right rule file. Twenty sessions later, your rules
+   writes them into the right file (`.claude/rules/local-*.md` in your project, so
+   template updates keep arriving). A handoff also proposes up to 3 lessons and
+   saves only the ones you approve. Twenty sessions later, your rules
    contain twenty sessions of experience. The single most valuable habit.
 2. **`/code-review` before merging anything significant.** That's the built-in
    reviewer — it's strong (multiple effort levels, double-checks its own
@@ -466,7 +470,7 @@ projects that carry this template — because the files do.
 
 | In Claude | In Codex | What it does | Examples |
 |---|---|---|---|
-| `/retro` | `$retro` | Writes this session's lessons into the rule files | `/retro` · `/retro testing` (focus on one topic) |
+| `/retro` | `$retro` | Writes this session's lessons into `.claude/rules/local-*.md` (project facts → `CLAUDE.md`) | `/retro` · `/retro testing` (focus on one topic) |
 | `/install` | `$install` | Shows/installs optional tools from CATALOG.md | `/install` (menu) · `/install context7` · partial names work |
 | `/deploy` | `$deploy` | Checklist: clean tree → lint → tests → build, then deploy | `/deploy` (staging) · `/deploy production` (asks confirmation) |
 | `/next` | `$next` | Picks the ONE next task, writes `docs/handoff.md`, branches on your yes, then tells you to open a fresh session — never starts the work | `/next` · `/next bugs first` |
@@ -601,8 +605,8 @@ use. The `testing-patterns` skill holds the browser and device checklists.
   and model $ (list-price estimate), context peaks, sessions past 150k/400k,
   subagent share, Agent calls with no model, main-thread browser calls/images.
   Update the dated price table at the top of the script when prices change.
-- **New rule:** add a file under `.claude/rules/`, reference it from `CLAUDE.md`
-  with `@.claude/rules/your-file.md` (or just let `/retro` do it).
+- **New rule:** add `.claude/rules/local-<topic>.md` — it loads automatically and
+  template sync never touches it (or just let `/retro` do it).
 - **New command:** drop a `.md` file in `.claude/commands/` → instantly a
   `/command`.
 - **New skill:** a folder in `.claude/skills/` with a `SKILL.md` (two-line
