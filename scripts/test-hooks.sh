@@ -408,6 +408,28 @@ else grep -q '`/next`' "$TEMPLATE/README.md" && ok "README lists /next" || bad "
 grep -q '/next' "$TEMPLATE/.claude/rules/delivery.md" && ok "delivery.md points to /next" || bad "delivery.md points to /next"
 [ -f "$TEMPLATE/.agents/skills/next/SKILL.md" ] && ok ".agents/skills/next mirrored" || bad ".agents/skills/next mirrored"
 
+echo "== lesson routing (/retro) and handoff lessons"
+# Rule files are template-owned: a project lesson written there stops their sync.
+needs() { # $1 = file, $2.. = required phrases
+  local f=$1 k miss=""; shift
+  for k in "$@"; do grep -qF -- "$k" "$TEMPLATE/$f" || miss="$miss [$k]"; done
+  [ -z "$miss" ] && ok "$f: lesson phrases present" || bad "$f missing:$miss"
+}
+if [ -f "$TEMPLATE/.claude/template-keep" ] && grep -q 'commands/retro\.md' "$TEMPLATE/.claude/template-keep"; then
+  ok "lesson routing check skipped (project keeps its own retro.md)"
+else
+  needs .claude/commands/retro.md ".claude/rules/local-<topic>.md" ".claude/template-version" "git remote get-url origin" "Claude_Codex_template" "docs/template-files.md" "Unsure"
+  needs AGENTS.md '$retro' ".claude/rules/local-<topic>.md"
+  # Joined to one line: the old AGENTS.md text wrapped between arrow and path.
+  OLD=""
+  for f in AGENTS.md .claude/commands/retro.md .agents/skills/retro/SKILL.md; do
+    tr '\n' ' ' <"$TEMPLATE/$f" | grep -qE '(conventions|habits|lessons|process|design|decisions) → +`\.claude/(rules/(code-style|pr|workflow)\.md|skills/)' && OLD="$OLD $f"
+  done
+  [ -z "$OLD" ] && ok "no unconditional routing into template-owned files" || bad "old lesson routing in:$OLD"
+fi
+needs .claude/rules/reporting.md "**Lessons**" "at most 3" "never save automatically" "/retro"
+needs .claude/commands/next.md "Lessons" "proposed, not saved" "/retro"
+
 echo "== v3 delegate-guard"
 DG="$HOOKS/delegate-guard.sh"
 if [ ! -f "$DG" ]; then bad "delegate-guard.sh exists"

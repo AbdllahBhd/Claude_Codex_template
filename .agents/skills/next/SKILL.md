@@ -33,11 +33,13 @@ was the single biggest cost in audited projects (delivery.md step 6).
    reporting.md "Handoff prompt": Task · Repo + branch (the branch to create,
    `<type>/<short-description>` per pr.md, from `develop`) · Done (last commits)
    · Next steps with how each is verified · Test/verify commands · Constraints
-   · Do NOT redo. Concrete names only, readable by a session that saw nothing.
+   · Do NOT redo · Lessons (proposed, not saved). Concrete names only, readable by a session that saw nothing.
    Show it in a code block.
+   **Lessons:** follow `.claude/commands/retro.md`, "Lessons at handoff" — at most
+   3 or "none", save only what the user approves. No answer blocks nothing.
 4. **Branch only on the user's yes:** after they pick, create the branch from
    `develop` (`git switch -c <branch> develop`; `origin/develop` when there is
    no local `develop`). No yes → no branch.
 5. **Stop.** Tell the user to start a fresh session (or `/clear`) and paste
    `docs/handoff.md` as the first message. Do not read code, edit files other
-   than the handoff, or run tests for the next task. Never start the work.
+   than the handoff and approved lessons, or run tests for the next task. Never start the work.
