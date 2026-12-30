@@ -30,10 +30,9 @@ per workflow.md's model table; one task = one session — after a task, run
 `$next` and continue in a fresh session.
 
 **Where to save lessons and new rules:** when the user corrects you or states a
-rule, write it into the matching file — coding conventions →
-`.claude/rules/code-style.md`, git/PR habits → `.claude/rules/pr.md`,
-process → `.claude/rules/workflow.md`, API design →
-`.claude/skills/api-conventions/SKILL.md`, project facts → `CLAUDE.md`.
+rule, follow the Routing section of `$retro` — in a project, rules go to
+`.claude/rules/local-<topic>.md` and project facts to `CLAUDE.md`, never into
+template-owned files (`docs/template-files.md`).
 Do NOT store project knowledge in tool-private memory (e.g. /memories) — other
 tools and machines read only these repo files.
 
