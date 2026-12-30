@@ -413,17 +413,17 @@ echo "== lesson routing (/retro) and handoff lessons"
 # A project may adapt or drop a template file on purpose (template-keep,
 # template-exclude; same matching as sync-template.sh): skip that file only.
 adapted() { # $1 = path, $2 = root
-  local g
+  local g l
   while IFS= read -r g; do
     # shellcheck disable=SC2053  # $g is a glob on purpose
     case $g in "") ;; */) [[ $1 == "$g"* ]] && return 0 ;; *) [[ $1 == $g ]] && return 0 ;; esac
-  done < <(cat "$2/.claude/template-keep" "$2/.claude/template-exclude" 2>/dev/null \
+  done < <(for l in keep exclude; do cat "$2/.claude/template-$l" 2>/dev/null; echo; done \
     | sed -e 's/\r$//' -e 's/[[:space:]]*#.*$//' -e 's/[[:space:]]*$//' -e 's#^\./##')
   return 1
 }
-R=$(new_repo); mkdir -p "$R/.claude"; printf '# .claude/rules/pr.md\n.claude/commands/  # ours\n' >"$R/.claude/template-keep"; echo 'AGENTS.*' >"$R/.claude/template-exclude"
+R=$(new_repo); mkdir -p "$R/.claude"; printf '# .claude/rules/pr.md\n.claude/commands/  # ours' >"$R/.claude/template-keep"; echo 'AGENTS.*' >"$R/.claude/template-exclude"
 { adapted .claude/commands/retro.md "$R" && adapted AGENTS.md "$R" && ! adapted .claude/rules/pr.md "$R"; } \
-  && ok "adapted(): folder, glob and comment entries" || bad "adapted()"
+  && ok "adapted(): folder, glob and comment entries, no final newline" || bad "adapted()"
 needs() { # $1 = file, $2.. = required phrases (line wraps ignored)
   local f=$1 k t miss=""; shift
   adapted "$f" "$TEMPLATE" && { ok "$f: adapted by this project, skipped"; return; }
