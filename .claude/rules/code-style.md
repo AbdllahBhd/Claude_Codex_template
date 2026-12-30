@@ -11,12 +11,11 @@
   (Prettier/ESLint/etc.) — obey them, never hand-format against them.
 - Run `npm run lint` after edits; fix what it reports.
 
-## Project-specific deviations (edit per project — delete lines that don't apply)
+## Project-specific deviations
 
-- <List ONLY your team's non-default choices here. Examples of the kind of rule
-  that belongs: "We use snake_case file names, not kebab-case" · "No default
-  exports, ever" · "All money values are integer cents, never floats" ·
-  "Imports from `internal/` are forbidden outside `core/`">
+- They go in `.claude/rules/local-code-style.md`, never here (template sync owns
+  this file). List only non-default choices, e.g. "All money values are integer
+  cents" · "Imports from `internal/` are forbidden outside `core/`".
 
 ## Hard rules worth repeating (non-default or often violated)
 

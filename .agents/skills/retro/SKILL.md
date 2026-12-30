@@ -34,7 +34,9 @@ one into the right file. Scope hint (optional): $ARGUMENTS
 
 1. Scan the conversation and list candidate lessons.
 2. For each candidate, read the existing rules (`.claude/rules/*.md`) and `CLAUDE.md`
-   to check it isn't already covered. Skip duplicates; sharpen near-duplicates in place.
+   to check it isn't already covered. Skip duplicates. Sharpen a
+   near-duplicate in place only in a file Routing lets you edit; otherwise add the
+   sharper rule to a `local-*.md`.
 3. Route each new lesson to the right home (see Routing below).
 4. Write each lesson as ONE imperative line, optionally with a short "why". Match the
    style of the file it goes into.
@@ -43,11 +45,14 @@ one into the right file. Scope hint (optional): $ARGUMENTS
 
 ## Routing
 
-First decide which repo this is. It is **the template itself** only when BOTH hold:
-`.claude/template-version` does not exist, AND `git remote get-url origin` names
-the repo `Claude_Codex_template`. Everything else is **a project** — a missing
-`template-version` alone proves nothing (a project never synced has none).
-Unsure → treat it as a project.
+First decide which repo this is. It is **the template itself** only when ALL hold:
+- `.claude/template-version` does not exist;
+- `git remote get-url origin` ends in a repo named exactly `Claude_Codex_template`
+  (ignore `.git`);
+- `CLAUDE.md` still has the `<your-project-name>` placeholder.
+
+Everything else is **a project** — a missing `template-version` alone proves
+nothing (a project never synced has none). Unsure → treat it as a project.
 
 **In a project:**
 - Rules and lessons → `.claude/rules/local-<topic>.md` (e.g. `local-testing.md`).

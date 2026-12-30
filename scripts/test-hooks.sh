@@ -410,25 +410,47 @@ grep -q '/next' "$TEMPLATE/.claude/rules/delivery.md" && ok "delivery.md points 
 
 echo "== lesson routing (/retro) and handoff lessons"
 # Rule files are template-owned: a project lesson written there stops their sync.
-needs() { # $1 = file, $2.. = required phrases
-  local f=$1 k miss=""; shift
-  for k in "$@"; do grep -qF -- "$k" "$TEMPLATE/$f" || miss="$miss [$k]"; done
+# A project may adapt or drop a template file on purpose (template-keep,
+# template-exclude; same matching as sync-template.sh): skip that file only.
+adapted() { # $1 = path, $2 = root
+  local g
+  while IFS= read -r g; do
+    # shellcheck disable=SC2053  # $g is a glob on purpose
+    case $g in "") ;; */) [[ $1 == "$g"* ]] && return 0 ;; *) [[ $1 == $g ]] && return 0 ;; esac
+  done < <(cat "$2/.claude/template-keep" "$2/.claude/template-exclude" 2>/dev/null \
+    | sed -e 's/\r$//' -e 's/[[:space:]]*#.*$//' -e 's/[[:space:]]*$//' -e 's#^\./##')
+  return 1
+}
+R=$(new_repo); mkdir -p "$R/.claude"; printf '# .claude/rules/pr.md\n.claude/commands/  # ours\n' >"$R/.claude/template-keep"; echo 'AGENTS.*' >"$R/.claude/template-exclude"
+{ adapted .claude/commands/retro.md "$R" && adapted AGENTS.md "$R" && ! adapted .claude/rules/pr.md "$R"; } \
+  && ok "adapted(): folder, glob and comment entries" || bad "adapted()"
+needs() { # $1 = file, $2.. = required phrases (line wraps ignored)
+  local f=$1 k t miss=""; shift
+  adapted "$f" "$TEMPLATE" && { ok "$f: adapted by this project, skipped"; return; }
+  t=$(tr -s '\n ' ' ' <"$TEMPLATE/$f")
+  for k in "$@"; do [[ $t == *"$k"* ]] || miss="$miss [$k]"; done
   [ -z "$miss" ] && ok "$f: lesson phrases present" || bad "$f missing:$miss"
 }
-if [ -f "$TEMPLATE/.claude/template-keep" ] && grep -q 'commands/retro\.md' "$TEMPLATE/.claude/template-keep"; then
-  ok "lesson routing check skipped (project keeps its own retro.md)"
-else
-  needs .claude/commands/retro.md ".claude/rules/local-<topic>.md" ".claude/template-version" "git remote get-url origin" "Claude_Codex_template" "docs/template-files.md" "Unsure"
-  needs AGENTS.md '$retro' ".claude/rules/local-<topic>.md"
-  # Joined to one line: the old AGENTS.md text wrapped between arrow and path.
-  OLD=""
-  for f in AGENTS.md .claude/commands/retro.md .agents/skills/retro/SKILL.md; do
-    tr '\n' ' ' <"$TEMPLATE/$f" | grep -qE '(conventions|habits|lessons|process|design|decisions) → +`\.claude/(rules/(code-style|pr|workflow)\.md|skills/)' && OLD="$OLD $f"
-  done
-  [ -z "$OLD" ] && ok "no unconditional routing into template-owned files" || bad "old lesson routing in:$OLD"
-fi
+needs .claude/commands/retro.md "only when ALL hold" "\`.claude/template-version\` does not exist" "git remote get-url origin" \
+  "exactly \`Claude_Codex_template\`" "<your-project-name>" "Unsure → treat it as a project" "Never edit a file \`docs/template-files.md\` marks **template**" \
+  "**In a project:** - Rules and lessons → \`.claude/rules/local-<topic>.md\`" "in place only in a file Routing lets you edit"
+needs AGENTS.md '$retro' ".claude/rules/local-<topic>.md"
+needs .claude/rules/code-style.md ".claude/rules/local-code-style.md"
 needs .claude/rules/reporting.md "**Lessons**" "at most 3" "never save automatically" "/retro"
-needs .claude/commands/next.md "Lessons" "proposed, not saved" "/retro"
+needs .claude/commands/next.md "Lessons (proposed, not saved)" "Lessons at handoff" "Bash(git remote get-url origin)"
+OLD=""
+for f in AGENTS.md .claude/commands/retro.md; do
+  adapted "$f" "$TEMPLATE" && continue
+  # Joined to one line: the old AGENTS.md text wrapped between arrow and path.
+  tr -s '\n ' ' ' <"$TEMPLATE/$f" | grep -qE '→ `\.claude/(rules/(code-style|pr|workflow|delivery|reporting)\.md|skills/)' && OLD="$OLD $f"
+done
+[ -z "$OLD" ] && ok "no lesson routed straight into a template-owned file" || bad "old lesson routing in:$OLD"
+for n in retro next; do
+  M=.agents/skills/$n/SKILL.md; C=.claude/commands/$n.md
+  if adapted "$M" "$TEMPLATE" || adapted "$C" "$TEMPLATE"; then ok "$n mirror: adapted by this project, skipped"; continue; fi
+  B=$(awk '/^---[[:space:]]*$/{n++; next} n!=1{print}' "$TEMPLATE/$C")
+  [[ $(cat "$TEMPLATE/$M") == *"$B" ]] && ok "$n Codex copy matches its command" || bad "$n Codex copy is stale: run scripts/sync-codex.sh"
+done
 
 echo "== v3 delegate-guard"
 DG="$HOOKS/delegate-guard.sh"

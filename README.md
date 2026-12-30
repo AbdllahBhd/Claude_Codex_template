@@ -102,8 +102,10 @@ instead of the quick start.
    hand as the project takes shape.
 3. **Fill in `CLAUDE.local.md`** with things specific to YOUR machine: local
    ports, database URL, personal preferences. This file never goes into git.
-4. **Trim what doesn't fit this project.** Rewrite or delete rule files that
-   don't match your stack, remove unused servers from `.mcp.json`, and put your
+4. **Trim what doesn't fit this project.** Put your own conventions in
+   `.claude/rules/local-<topic>.md`; editing a template rule file stops its
+   updates (if you must adapt or drop one, list it in `.claude/template-keep` or
+   `.claude/template-exclude`). Remove unused servers from `.mcp.json`, and put your
    real deploy commands into `.claude/commands/deploy.md`. Leave skills and
    agents you don't need — they cost almost nothing while unused (explained in
    section 8).
@@ -250,7 +252,7 @@ where it goes:
 | I want the AI to... | Put it in |
 |---|---|
 | Always know a fact about the project | `CLAUDE.md` |
-| Always follow a convention | `.claude/rules/` |
+| Always follow a convention | `.claude/rules/local-<topic>.md` |
 | Know something only on MY machine | `CLAUDE.local.md` |
 | Run a repeatable workflow when I trigger it | `.claude/commands/` |
 | Apply deep knowledge only when the task needs it | `.claude/skills/` |
@@ -280,8 +282,8 @@ preferences. Teammates each have their own version, so they never conflict.
 Those tools don't read CLAUDE.md by name — they read AGENTS.md (an open
 standard). Ours is a **pointer**: "read CLAUDE.md and the rules." One source of
 truth, every tool in sync. Never write content into the pointer itself — edit
-CLAUDE.md and the rules. It also tells Codex where to SAVE new rules, so
-lessons learned in Codex land in the shared files too.
+CLAUDE.md and `.claude/rules/local-*.md`. It also tells Codex where to SAVE new
+rules, so lessons learned in Codex reach every tool too.
 
 ### `.mcp.json` — external tools *(loaded at startup, after a one-time approval)*
 MCP is the standard way to give the AI extra tools: GitHub, databases, browsers,
